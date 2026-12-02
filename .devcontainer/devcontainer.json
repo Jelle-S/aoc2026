@@ -1,0 +1,6 @@
+{
+  "name": "aoc2026",
+  "image": "mcr.microsoft.com/devcontainers/php:8.3",
+  "containerEnv": { "XDEBUG_MODE": "off" },
+  "postCreateCommand": "composer install && printf 'AOC_COOKIE=%s\\n' \"$AOC_COOKIE\" > .env"
+}
