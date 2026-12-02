@@ -14,7 +14,7 @@ class Puzzle1 implements PuzzleInterface {
 
   }
 
-  protected function getDistance($movements): int {
+  protected function getDistance(array $movements): int {
       $result = 0;
       $positions = array_flip(str_split('roygbv'));
 

@@ -5,16 +5,18 @@ namespace Jelle_S\AOC\AOC2026\Day02;
 class Puzzle2 extends Puzzle1 {
 
   public function solve() {
-    $result = 0;
+      $movements = str_split(trim(file_get_contents($this->input)));
 
-    $h = fopen($this->input, 'r');
+      $values = array_count_values($movements);
+      $positions = array_flip(str_split('roygbv'));
+      $movements = str_repeat('r', $values['r'] ?? 0)
+        . str_repeat('v', $values['v'] ?? 0)
+        . str_repeat('b', $values['b'] ?? 0)
+        . str_repeat('g', $values['g'] ?? 0)
+        . str_repeat('y', $values['y'] ?? 0)
+        . str_repeat('o', $values['o'] ?? 0);
 
-    while (($line = fgets($h)) !== false) {
-      $line = trim($line);
+        return $this->getDistance(str_split($movements));
 
-    }
-    fclose($h);
-
-    return $result;
   }
 }
