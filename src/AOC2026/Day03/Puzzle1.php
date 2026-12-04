@@ -6,14 +6,14 @@ use Jelle_S\AOC\Contracts\PuzzleInterface;
 
 class Puzzle1 implements PuzzleInterface {
 
-  public function __construct(protected string $input) {
+  public function __construct(protected string $input, protected array $grid = []) {
   }
 
   public function solve() {
     $result = 0;
 
     $h = fopen($this->input, 'r');
-    $grid = [];
+    $grid = $this->grid;
 
     while (($line = fgets($h)) !== false) {
       $line = trim($line);
@@ -21,12 +21,13 @@ class Puzzle1 implements PuzzleInterface {
     }
     fclose($h);
 
-    $result = count($this->getSquares($grid));
+    $squares = $this->getSquares($grid);
+    $result = count($squares);
 
     return $result;
   }
 
-  protected function getSquares(array $grid) {
+  protected function getSquares(array $grid): array {
     $squares = [];
     foreach ($grid as $row => $cols) {
       foreach ($cols as $col => $item) {
@@ -36,15 +37,33 @@ class Puzzle1 implements PuzzleInterface {
         $squares += $this->getSquaresFromTopLeftCorner($row, $col, $grid);
       }
     }
+
+    return $squares;
   }
 
-  protected function getSquaresFromTopLeftCorner($row, $col, $grid) : array {
+  protected function getSquaresFromTopLeftCorner(int $row, int $col, array $grid) : array {
     $squares = [];
-    $maxRow = count($grid);
-    $maxCol = count($grid[0]);
+    $maxRow = count($grid) - 1;
+    $maxCol = count($grid[0]) - 1;
 
-    // I'm gonna stop here because I'm not gonna write the rest of this code on my phone!
-    // I've gotten this far tho!
+    for ($i = $row + 1; $i <= $maxRow; $i++) {
+      $delta = $i - $row;
+      if ($col + $delta > $maxCol) {
+        break;
+      }
+      $corners = [
+        [$row, $col],
+        [$row + $delta, $col],
+        [$row + $delta, $col + $delta],
+        [$row, $col + $delta],
+      ];
+      foreach ($corners as $corner) {
+        if ($grid[$corner[0]][$corner[1]] !== '#') {
+          continue 2;
+        }
+      }
+      $squares[$row . ',' . $col . ':' . $delta] = true;
+    }
 
     return $squares;
   }
