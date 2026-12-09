@@ -3,6 +3,8 @@
 namespace Jelle_S\AOC\AOC2026\Day06;
 
 use Ds\Map;
+use Ds\Pair;
+use Ds\Queue;
 use Ds\Set;
 use Jelle_S\AOC\Contracts\PuzzleInterface;
 
@@ -36,20 +38,62 @@ class Puzzle1 implements PuzzleInterface {
     fclose($h);
 
     $graph->sort(fn ($v1, $v2) => count($v1) - count($v2));
-    $corners = $graph->slice(0, 4);
-    // Too tired to implement this now, but in theory:
-    // - Get the distance between all corners (6 paths, bfs)
-    // - Remove the two longest ones, they are the diagonals, but
-    //   with Manhattan distance they could be the path travelling
-    //   through the sides.
-    // - If my logic is sound there should only be one point at
-    //   distance diagonal/2 removed from 2 adjacent
-    //   corners, that should be the middle. Get the adjacent corners
-    //   from the edges of one of the 4 remaining paths.
-    return $this->getMiddle($graph, $corners);
+    $corner = $graph->first();
+    $edge1 = $this->getEdge($graph, $corner->key);
+    $edge2 = $this->getEdge($graph, $edge1->last(), $edge1);
+    $distance = ($edge1->count() + $edge2->count())/2;
+
+    $middle = $this->getPoint($graph, $edge1->first(), $edge1->last(), $distance);
+    return $middle;
   }
 
-  protected function getMiddle(Map $graph, Map $corners) {
+  protected function getEdge(Map $graph, string $corner, Set $exclude = new Set()): Set {
+    $edge = new Set();
+    $current = $corner;
+    $edge->add($current);
 
+    do {
+      foreach ($graph->get($current) as $neighbour) {
+        if (!$edge->contains($neighbour) && !$exclude->contains($neighbour) && count($graph->get($neighbour)) <= 3) {
+          $current = $neighbour;
+          $edge->add($current);
+          break;
+        }
+      }
+    } while (count($graph->get($current)) === 3);
+
+    return $edge;
+  }
+
+  protected function getPoint(Map $graph, string $p1, string $p2, int $distance): string {
+    return $this->getPointsAtDistance($graph, $p1, $distance)->intersect($this->getPointsAtDistance($graph, $p2, $distance))->first();
+  }
+
+  protected  function getPointsAtDistance(Map $graph, string $p, int $distance): Set {
+    $visited = new Set();
+    $q = new Queue();
+    $q->push([$p, 1]);
+    $visited->add($p);
+    $matching = new Set();
+    while (!$q->isEmpty()) {
+      [$current, $d] = $q->pop();
+
+      if ($d === $distance) {
+        $matching->add($current);
+      }
+
+      if ($d >= $distance) {
+        continue;
+      }
+
+      foreach ($graph->get($current) as $neighbour) {
+        if (!$visited->contains($neighbour)) {
+          $visited->add($neighbour);
+          $q->push([$neighbour, $d + 1]);
+        }
+      }
+    }
+
+    return $matching;
   }
 }
