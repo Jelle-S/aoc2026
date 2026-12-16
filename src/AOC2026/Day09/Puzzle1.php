@@ -78,6 +78,9 @@ class Puzzle1 implements PuzzleInterface {
    * @return array<Neighbour>
    */
   protected function getTraversableNeighbours(int $row, int $col, array $grid): array {
+    if ($grid[$row][$col] === '#') {
+      return [];
+    }
     return array_values(array_filter(
       [
         Neighbour::TOP,
@@ -89,12 +92,13 @@ class Puzzle1 implements PuzzleInterface {
         [$dr, $dc] = $n->getDeltas();
         [$nr, $nc] = [$row + $dr, $col + $dc];
         $item = $grid[$nr][$nc] ?? '#';
+        $current = $grid[$row][$col];
 
         return match($n) {
-          Neighbour::TOP => in_array($item, str_split('7F|.')),
-          Neighbour::RIGHT => in_array($item, str_split('7J-.')),
-          Neighbour::BOTTOM => in_array($item, str_split('LJ|.')),
-          Neighbour::LEFT => in_array($item, str_split('LF-.')),
+          Neighbour::TOP => str_contains('7F|.', $item) && str_contains('LJ|.', $current),
+          Neighbour::RIGHT => str_contains('7J-.', $item) && str_contains('LF-.', $current),
+          Neighbour::BOTTOM => str_contains('LJ|.', $item) && str_contains('7F|.', $current),
+          Neighbour::LEFT => str_contains('LF-.', $item) && str_contains('7J-.', $current),
         };
       }
     ));
